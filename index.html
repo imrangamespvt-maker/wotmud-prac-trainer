@@ -625,6 +625,13 @@ function add_per(p,s) {
 
 function calcPer(start,base,count) { var p=base; for (var i=0;i<count;i++) p=add_per(p,start); return p; }
 
+function getShortBladesResid() {
+  // Current Short Blades percentage -> 40% residual for Long/Med/Fencing
+  var sbStart = Math.floor(dex*3/4)+Math.floor(int_/4);
+  var sbPer = calcPer(sbStart, resid_pers[22], skill_pracs[22]);
+  return Math.floor(sbPer * 0.4);
+}
+
 function w_prac(x,k) {
   var off=x;
   if (skill_pracs[off]===0&&k===-1) return;
@@ -640,7 +647,10 @@ function w_prac(x,k) {
       for (var pi=0;pi<groups[gi].length;pi++) {
         var peer=groups[gi][pi];
         if (peer!==x) {
-          resid_pers[peer]=Math.floor(per*0.4);
+          var groupResid = Math.floor(per*0.4);
+          // For the blades group, residual is the max of weapon cross-train and Short Blades residual
+          if (gi===0) groupResid = Math.max(groupResid, getShortBladesResid());
+          resid_pers[peer]=groupResid;
           residualFlags[peer]=(skill_pracs[peer]===0);
           setDisplay('w',peer,calcPer(start,resid_pers[peer],skill_pracs[peer]),residualFlags[peer]);
         }
@@ -666,8 +676,11 @@ function t_prac(x,k) {
   }
   if (x===4&&k!==0) {
     var ws=Math.floor(str/2)+Math.floor(dex/4)+Math.floor(con/4);
+    // Short Blades residual is always just 40% of current SB value — no mixing
+    var sbResid=Math.floor(per*0.4);
     for (var bi=5;bi<=7;bi++) {
-      resid_pers[bi]=Math.floor(per*0.4); residualFlags[bi]=(skill_pracs[bi]===0);
+      resid_pers[bi]=sbResid;
+      residualFlags[bi]=(skill_pracs[bi]===0);
       setDisplay('w',bi,calcPer(ws,resid_pers[bi],skill_pracs[bi]),residualFlags[bi]);
     }
   }
