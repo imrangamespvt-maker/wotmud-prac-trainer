@@ -1,0 +1,1376 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WoTMUD Prac Trainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600;700&display=swap');
+
+  :root {
+    --font:       'Inconsolata', 'Courier New', monospace;
+    --bg:         #1e1e1e;
+    --bg-panel:   #2a2a2a;
+    --bg-row1:    #2e2e2e;
+    --bg-row2:    #272727;
+    --border:     #3a3a3a;
+    --border-lit: #4a4a4a;
+    --text:       #c8c8c8;
+    --text-dim:   #888;
+    --text-head:  #ffffff;
+    --accent:     #e0962a;
+    --accent-dim: #b87820;
+    --green:      #5a9e5a;
+    --red:        #cc4444;
+    --blue:       #5588bb;
+    --input-bg:   #222;
+    --header-bg:  #252525;
+    --panel-header-bg: #222;
+    --trainer-bg: #222;
+    --textarea-bg: #1a1a1a;
+    --footer-bg:  #1a1a1a;
+    --resid-hint: #777;
+  }
+
+  /* ── LIGHT MODE ── */
+  body.light {
+    --bg:         #e8e8e8;
+    --bg-panel:   #f5f5f5;
+    --bg-row1:    #efefef;
+    --bg-row2:    #fafafa;
+    --border:     #cccccc;
+    --border-lit: #aaaaaa;
+    --text:       #222222;
+    --text-dim:   #666666;
+    --text-head:  #111111;
+    --accent:     #c07010;
+    --accent-dim: #a05c0a;
+    --green:      #2a6e2a;
+    --red:        #aa2222;
+    --input-bg:   #ffffff;
+    --header-bg:  #e0e0e0;
+    --panel-header-bg: #2a2a2a;
+    --trainer-bg: #eeeeee;
+    --textarea-bg: #f8f8f8;
+    --footer-bg:  #dddddd;
+    --resid-hint: #555555;
+  }
+  body.light #header         { background: var(--header-bg); border-bottom-color: var(--border); }
+  /* Stats bar */
+  body.light #stats-bar select { background: #fff; color: #111; border-color: #aaa; }
+  body.light #stats-bar select option { background: #fff; color: #111; }
+  body.light #stats-bar input[type="text"] { background: #fff; color: #c07010; }
+  body.light #stats-bar input[type="button"] { background: #ddd; color: #222; }
+  body.light #stats-bar input[type="button"]:hover { background: #bbb; color: #111; }
+  body.light #stats-bar label { color: #444; }
+  body.light #stats-bar .info-group { color: #222; }
+  /* Skill panels */
+  body.light .panel-header   { background: var(--panel-header-bg); color: #ffffff; }
+  body.light .skill-name     { color: #111; }
+  body.light .skill-pct      { color: #666; }
+  body.light .prac-count     { color: #999; }
+  body.light .prac-count.active { color: #444; }
+  body.light .skill-val input { background: #ffffff; color: #c07010; border-color: #bbb; }
+  body.light .prac-btn.minus { background: #fee; color: #aa2222; border-color: #ddaaaa; }
+  body.light .prac-btn.plus  { background: #efe; color: #2a6e2a; border-color: #aaddaa; }
+  body.light .prac-btn.maxbtn { background: #fdf0e0; color: #a05c0a; border-color: #ddbb88; }
+  body.light .prac-btn.maxbtn.is-maxed { background: #fdeaea; color: #aa2222; border-color: #cc6666; }
+  /* Tooltip */
+  body.light .skill-name[data-tip]:hover::after { background: #fff; border-color: #aaa; color: #222; }
+  /* Warnings */
+  body.light #lvl-warn-bar   { background: #fff0d0; color: #7a4400; border-color: #c07010; }
+  body.light .warning-box    { background: #ffeaea; color: #7a2020; border-color: #ddaaaa; }
+  /* Practice output */
+  body.light #prac-output-section { background: var(--bg-panel); }
+  body.light .trainer-block  { background: var(--trainer-bg); }
+  body.light .trainer-block h4 { background: #444; color: #fff; }
+  body.light .trainer-count  { color: #444; }
+  body.light .trainer-block textarea { background: var(--textarea-bg); color: #1a5c1a; border-color: #ccc; }
+  body.light .copy-btn       { background: #ddd; color: #444; border-color: #bbb; }
+  body.light .copy-btn:hover { background: #bbb; color: #111; }
+  /* Summary */
+  body.light #summary-section { background: var(--bg-panel); }
+  body.light .summary-val    { color: #c07010; }
+  body.light .summary-name   { color: #111; }
+  body.light .summary-lvl    { background: #a05c0a; color: #fff; }
+  body.light .summary-resid  { color: #666; }
+  body.light #copy-summary-btn { background: #ddd; color: #444; border-color: #bbb; }
+  /* Residuals */
+  body.light #resid-section  { background: var(--bg-panel); }
+  body.light #resid-header .rt-label { color: #111; }
+  body.light #resid-header .rt-hint  { color: #555; }
+  body.light #resid-none     { color: #666; }
+  body.light .resid-row:nth-child(odd)  { background: var(--bg-row1); }
+  body.light .resid-row:nth-child(even) { background: var(--bg-row2); }
+  body.light .resid-row label { color: #111; }
+  body.light .resid-row input[type="number"] { background: #ffffff; color: #c07010; border-color: #bbb; }
+  body.light #resid-apply-btn { background: #e8d0a0; color: #5a3000; border-color: #c07010; }
+  body.light #resid-apply-btn:hover { background: #d4b870; }
+  /* Footer */
+  body.light #footer         { background: var(--footer-bg); color: #888; }
+  /* KB hint */
+  body.light #kb-hint        { color: #555; }
+  body.light #kb-hint b      { color: #333; }
+
+  /* ── THEME TOGGLE BUTTON ── */
+  #theme-toggle {
+    position: fixed; top: 12px; right: 14px; z-index: 999;
+    padding: 5px 12px; font-size: 10px; cursor: pointer;
+    background: #333; color: var(--text-dim);
+    border: 1px solid var(--border-lit);
+    font-family: var(--font); letter-spacing: 2px; text-transform: uppercase;
+    transition: background 0.15s;
+  }
+  #theme-toggle:hover { background: #444; color: var(--text-head); }
+  body.light #theme-toggle { background: #ddd; color: #444; border-color: #aaa; }
+  body.light #theme-toggle:hover { background: #bbb; }
+
+
+  /* ── DELETE YOURSELF OVERLAY ── */
+  #delete-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 9999;
+    background: #cc0000;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  #delete-overlay.active { display: flex; }
+  #delete-overlay h1 {
+    font-size: 80px; font-weight: 700; color: #fff;
+    letter-spacing: 8px; text-transform: uppercase;
+    text-shadow: 0 0 40px #ff6666, 0 0 80px #ff0000;
+    animation: delpulse 0.7s ease-in-out infinite alternate;
+    text-align: center; padding: 0 20px;
+    font-family: var(--font);
+  }
+  #delete-overlay p {
+    font-size: 18px; color: #ffbbbb; margin-top: 20px;
+    letter-spacing: 3px; text-transform: uppercase;
+    font-family: var(--font);
+  }
+  @keyframes delpulse {
+    from { transform: scale(1);   text-shadow: 0 0 40px #ff6666; }
+    to   { transform: scale(1.04); text-shadow: 0 0 80px #ff0000, 0 0 120px #ff4444; }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; }
+
+  /* ── HEADER ── */
+  #header {
+    text-align: center; padding: 16px 0 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px; background: #252525;
+  }
+  #header h1 {
+    font-size: 22px; color: var(--text-head);
+    letter-spacing: 5px; text-transform: uppercase; font-weight: 600;
+  }
+  #header .subtitle { font-size: 10px; color: var(--text-dim); letter-spacing: 3px; margin-top: 5px; }
+
+  /* ── STATS BAR ── */
+  #stats-bar {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    padding: 10px 14px; margin: 0 8px 10px; text-align: center; font-size: 11px;
+  }
+  #stats-bar select {
+    background: #222; color: var(--text);
+    border: 1px solid var(--border-lit); font-family: var(--font); font-size: 11px;
+    padding: 2px 3px; margin: 0 2px;
+  }
+  #stats-bar select option { background: #222; }
+  #stats-bar label { color: var(--text-dim); margin-right: 2px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  #stats-bar .stat-group { display: inline-block; margin: 2px 5px; }
+  #stats-bar .info-group { display: inline-block; margin: 5px 8px 0; color: var(--text); }
+  #stats-bar input[type="text"] {
+    background: #222; color: var(--accent); border: 1px solid var(--border-lit);
+    font-family: var(--font); font-size: 12px; font-weight: 600;
+    width: 42px; padding: 2px 3px; text-align: center;
+  }
+  #stats-bar input[type="button"] {
+    background: #333; color: var(--text); border: 1px solid var(--border-lit);
+    font-family: var(--font); font-size: 11px; padding: 3px 12px;
+    cursor: pointer; margin-left: 10px; text-transform: uppercase; letter-spacing: 1px;
+  }
+  #stats-bar input[type="button"]:hover { background: #444; color: var(--text-head); }
+
+
+  /* ── LEVEL 51 WARNING ── */
+  #lvl-warn-bar {
+    display: none;
+    margin: 0 8px 8px;
+    padding: 9px 16px;
+    background: #3a1800;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    font-size: 13px; font-weight: 700;
+    text-align: center; letter-spacing: 0.5px;
+  }
+  #lvl-warn-bar::before { content: "⚠  "; }
+
+
+  /* ── PRE-EXISTING RESIDUALS ── */
+  #resid-section {
+    margin: 0 8px 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+  }
+  #resid-header {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 7px 10px 6px; border-bottom: 1px solid var(--border);
+  }
+  #resid-header .rt-label {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-head);
+  }
+  #resid-header .rt-hint { font-size: 11px; color: var(--resid-hint); }
+  #resid-none {
+    font-size: 12px; color: var(--text-dim); font-style: italic; padding: 7px 10px;
+  }
+  /* Skill-row style for resid rows */
+  .resid-fields { display: flex; flex-direction: column; margin-bottom: 0; }
+  .resid-row {
+    display: flex; align-items: center;
+    padding: 3px 10px; border-bottom: 1px solid #252525; font-size: 12px;
+    max-width: 280px;
+  }
+  .resid-row:nth-child(odd)  { background: var(--bg-row1); }
+  .resid-row:nth-child(even) { background: var(--bg-row2); }
+  .resid-row label { flex: 1; color: var(--text); font-size: 12px; min-width: 120px; }
+  .resid-row input[type="number"] {
+    background: #222; color: var(--accent);
+    border: 1px solid var(--border);
+    font-family: var(--font); font-size: 12px; font-weight: 600;
+    width: 50px; padding: 1px 3px; text-align: right;
+  }
+  .resid-row input[type="number"]:focus { outline: none; border-color: var(--accent-dim); }
+  #resid-apply-btn {
+    display: block; width: 280px; padding: 6px; font-size: 10px; cursor: pointer;
+    background: #2a1f0a; color: var(--accent);
+    border: none; border-top: 1px solid var(--border);
+    font-family: var(--font); letter-spacing: 3px; text-transform: uppercase;
+    transition: background 0.15s;
+  }
+  #resid-apply-btn:hover { background: #3a2a0a; }
+
+  /* ── SKILL PANELS ── */
+  #skill-panels { display: flex; gap: 6px; padding: 0 8px; align-items: flex-start; }
+  .skill-panel { flex: 1; border: 1px solid var(--border); background: var(--bg-panel); min-width: 0; }
+  .skill-panel-right { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+  .panel-header {
+    background: #222; color: var(--text-head);
+    text-align: center; padding: 6px 4px; font-size: 10px;
+    letter-spacing: 4px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border-lit);
+  }
+
+  .skill-row { display: flex; align-items: center; padding: 3px 6px; border-bottom: 1px solid #252525; }
+  .skill-row:nth-child(odd)  { background: var(--bg-row1); }
+  .skill-row:nth-child(even) { background: var(--bg-row2); }
+  .skill-row.group-divider   { border-top: 1px solid #444; }
+
+  .skill-name {
+    flex: 1; font-size: 12px; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    position: relative; cursor: default;
+  }
+  .skill-name[data-tip]:hover::after {
+    content: attr(data-tip); position: absolute; left: 0; top: 22px;
+    background: #111; border: 1px solid var(--border-lit); color: var(--text);
+    font-size: 10px; padding: 4px 8px; white-space: nowrap; z-index: 200; pointer-events: none;
+  }
+
+  .prac-count { font-size: 9px; color: #555; width: 16px; text-align: center; flex-shrink: 0; }
+  .prac-count.active { color: var(--text-dim); font-weight: 600; }
+
+  .skill-val { text-align: right; margin: 0 2px; flex-shrink: 0; }
+  .skill-val input {
+    background: #222; color: var(--accent); border: 1px solid var(--border);
+    font-family: var(--font); font-size: 12px; font-weight: 600;
+    width: 34px; padding: 1px 2px; text-align: right;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .skill-val input.maxed   { color: var(--red) !important; border-color: var(--red) !important; }
+  .skill-val input.residual { color: #666 !important; font-weight: 400; }
+
+  .lvl-badge {
+    display: inline-block; flex-shrink: 0; font-size: 10px; font-weight: 700;
+    background: var(--accent-dim); color: #111;
+    border-radius: 2px; padding: 1px 5px; margin-left: 3px;
+    min-width: 36px; text-align: center;
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .lvl-badge.visible { opacity: 1; }
+
+  .skill-pct { color: #555; font-size: 10px; margin-right: 3px; flex-shrink: 0; }
+  .skill-btns { display: flex; gap: 3px; flex-shrink: 0; }
+  .prac-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 2px; cursor: pointer;
+    font-weight: bold; font-size: 13px; text-decoration: none; user-select: none;
+    transition: background 0.1s;
+  }
+  .prac-btn.minus { color: var(--red); border: 1px solid #553333; background: #2a2020; }
+  .prac-btn.minus:hover { background: #3a1515; border-color: var(--red); }
+  .prac-btn.plus  { color: var(--green); border: 1px solid #335533; background: #202a20; }
+  .prac-btn.plus:hover  { background: #15301a; border-color: var(--green); }
+
+
+  .prac-btn.maxbtn {
+    font-size: 8px; font-weight: 700; letter-spacing: 0.5px;
+    width: 26px; color: var(--accent-dim);
+    border: 1px solid #4a3010; background: #2a1f0a;
+  }
+  .prac-btn.maxbtn:hover { background: #3a2a0a; border-color: var(--accent); color: var(--accent); }
+  .prac-btn.maxbtn.is-maxed { color: #cc6666; border-color: #663333; background: #2a1515; cursor: pointer; pointer-events: auto; }
+
+  /* ── WARNINGS ── */
+  #warnings { margin: 8px 8px 0; }
+  .warning-box {
+    background: #2a1515; border: 1px solid #663333; color: #dd6666;
+    font-size: 11px; padding: 6px 10px; margin-bottom: 4px;
+  }
+  .warning-box::before { content: "⚠  "; }
+
+  /* ── PRACTICE OUTPUT ── */
+  #prac-output-section {
+    margin: 10px 8px 0; border: 1px solid var(--border);
+    background: var(--bg-panel); padding: 10px;
+  }
+  #prac-output-section h3 {
+    font-size: 11px; text-align: center; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--text-head); margin-bottom: 10px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-lit);
+  }
+  .trainer-blocks { display: flex; gap: 6px; }
+  .trainer-block { flex: 1; background: #222; border: 1px solid var(--border); padding: 6px; min-width: 0; }
+  .trainer-block h4 {
+    font-size: 10px; text-align: center; background: #1a1a1a; color: var(--text-head);
+    padding: 4px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 5px;
+    border-bottom: 1px solid var(--border-lit);
+  }
+  .trainer-count { text-align: center; font-size: 10px; color: var(--text-dim); margin-bottom: 3px; min-height: 14px; }
+  .trainer-count span { color: var(--accent); font-weight: 600; }
+  .trainer-block textarea {
+    width: 100%; height: 150px; font-family: var(--font); font-size: 11px; resize: vertical;
+    border: 1px solid var(--border); background: #1a1a1a; color: var(--green); padding: 4px;
+  }
+  .copy-btn {
+    display: block; width: 100%; margin-top: 4px; padding: 4px; font-size: 10px; cursor: pointer;
+    background: #2a2a2a; color: var(--text-dim); border: 1px solid var(--border-lit);
+    font-family: var(--font); letter-spacing: 2px; text-transform: uppercase;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #383838; color: var(--text-head); }
+  .copy-btn.copied { background: #1a3a1a; color: var(--green); border-color: var(--green); }
+
+  /* ── SUMMARY SECTION ── */
+  #summary-section {
+    margin: 10px 8px 0; border: 1px solid var(--border);
+    background: var(--bg-panel); padding: 12px 14px;
+  }
+  #summary-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-lit);
+  }
+  #summary-header h3 {
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--text-head); margin: 0;
+  }
+  #copy-summary-btn {
+    padding: 4px 14px; font-size: 10px; cursor: pointer;
+    background: #2a2a2a; color: var(--text-dim);
+    border: 1px solid var(--border-lit);
+    font-family: var(--font); letter-spacing: 2px; text-transform: uppercase;
+    transition: background 0.15s;
+  }
+  #copy-summary-btn:hover { background: #383838; color: var(--text-head); }
+  #copy-summary-btn.copied { background: #1a3a1a; color: var(--green); border-color: var(--green); }
+  #summary-empty {
+    color: var(--text-dim); font-size: 12px; text-align: center;
+    padding: 10px 0; font-style: italic;
+  }
+  #summary-list {
+    display: none;
+    columns: 3; column-gap: 14px;
+  }
+  .summary-item {
+    display: flex; align-items: baseline; gap: 8px; break-inside: avoid;
+    padding: 3px 0; border-bottom: 1px solid #2a2a2a; font-size: 13px; margin-bottom: 1px;
+  }
+  .summary-item:last-child { border-bottom: none; }
+  .summary-val {
+    color: var(--accent); font-weight: 700; font-size: 15px;
+    min-width: 30px; text-align: right; flex-shrink: 0;
+  }
+  .summary-name { color: var(--text); flex: 1; }
+  .summary-lvl {
+    font-size: 10px; font-weight: 700;
+    background: var(--accent-dim); color: #111;
+    border-radius: 2px; padding: 1px 5px; flex-shrink: 0;
+  }
+  .summary-resid {
+    font-size: 10px; color: var(--text-dim);
+    font-style: italic; flex-shrink: 0;
+  }
+
+  /* ── FOOTER ── */
+  #footer {
+    text-align: center; padding: 10px; font-size: 11px;
+    color: #444; letter-spacing: 3px; margin-top: 10px;
+    border-top: 1px solid var(--border); background: #1a1a1a;
+  }
+
+  /* ══════════════════════════════════════════════════════
+     MOBILE  (≤ 700px)  — layout only, no experience change
+     ══════════════════════════════════════════════════════ */
+  @media (max-width: 700px) {
+
+    /* Header */
+    #header h1 { font-size: 15px; letter-spacing: 3px; }
+    #header .subtitle { font-size: 9px; letter-spacing: 2px; }
+
+    /* Theme toggle — smaller, out of the way */
+    #theme-toggle { font-size: 9px; padding: 4px 8px; top: 8px; right: 8px; }
+
+    /* Stats bar — let everything wrap naturally */
+    #stats-bar { padding: 8px; }
+    #stats-bar .stat-group { margin: 3px 4px; }
+    #stats-bar .info-group { margin: 4px 5px 0; }
+    #stats-bar select { font-size: 12px; padding: 3px 2px; }
+    #stats-bar input[type="text"] { width: 38px; font-size: 12px; }
+    #stats-bar input[type="button"] { margin: 6px 0 0; padding: 5px 14px; }
+
+    /* Skill panels — stack vertically, full width */
+    #skill-panels { flex-direction: column; padding: 0 5px; gap: 5px; }
+    .skill-panel-right { flex-direction: column; gap: 5px; width: 100%; }
+    .skill-panel { width: 100%; flex: none; }
+
+    /* Skill rows — bigger tap targets */
+    .skill-row { padding: 5px 8px; }
+    .skill-name { font-size: 13px; }
+    .skill-val input { width: 38px; font-size: 13px; height: 28px; }
+    .skill-pct { font-size: 11px; }
+
+    /* Buttons — larger touch targets */
+    .prac-btn { width: 30px; height: 30px; font-size: 15px; }
+    .prac-btn.maxbtn { width: 38px; font-size: 9px; }
+    .lvl-badge { font-size: 10px; padding: 2px 5px; min-width: 38px; }
+
+    /* Warnings */
+    #warnings { margin: 5px 5px 0; }
+    #lvl-warn-bar { margin: 0 5px 6px; font-size: 12px; padding: 8px 10px; }
+
+    /* Pre-existing residuals — 2-col grid on mobile */
+    #resid-section { margin: 0 5px 8px; }
+    .resid-row { padding: 4px 8px; }
+    .resid-row input[type="number"] { width: 48px; }
+
+    /* Practice output — stack trainer blocks */
+    #prac-output-section { margin: 8px 5px 0; padding: 8px; }
+    .trainer-blocks { flex-direction: column; gap: 8px; }
+    .trainer-block textarea { height: 120px; }
+
+    /* Summary — single column */
+    #summary-section { margin: 8px 5px 0; padding: 10px; }
+    #summary-list { columns: 1; }
+    #summary-header { flex-wrap: wrap; gap: 6px; }
+
+    /* Footer */
+    #footer { font-size: 10px; padding: 8px; }
+
+    /* Delete overlay text */
+    #delete-overlay h1 { font-size: 48px; }
+    #delete-overlay p  { font-size: 14px; }
+  }
+
+  /* Very small screens (≤ 380px) — single-col resid, even tighter */
+  @media (max-width: 380px) {
+    #header h1 { font-size: 13px; letter-spacing: 2px; }
+    #stats-bar select { font-size: 11px; }
+    .prac-btn { width: 28px; height: 28px; }
+    .prac-btn.maxbtn { width: 34px; }
+  }
+
+  /* ── Keyboard focus highlight ── */
+  .skill-row.kb-focus { outline: 1px solid var(--accent-dim) !important; background: #332810 !important; }
+  body.light .skill-row.kb-focus { background: #fff3dc !important; }
+
+  /* ── Undo + Share buttons in stats bar ── */
+  .action-btn {
+    background: #333; color: var(--text-dim); border: 1px solid var(--border-lit);
+    font-family: var(--font); font-size: 11px; padding: 3px 11px;
+    cursor: pointer; margin-left: 6px; text-transform: uppercase; letter-spacing: 1px;
+    transition: background 0.15s;
+  }
+  .action-btn:hover { background: #444; color: var(--text-head); }
+  .action-btn:disabled { opacity: 0.35; cursor: default; }
+  .action-btn.copied { background: #1a3a1a; color: var(--green); border-color: var(--green); }
+  body.light .action-btn { background: #ddd; color: #444; border-color: #aaa; }
+  body.light .action-btn:hover { background: #bbb; }
+
+  /* ── Keyboard shortcut hint ── */
+  #kb-hint {
+    font-size: 10px; color: var(--text-dim); text-align: center;
+    margin: 4px 8px 0; letter-spacing: 0.5px;
+  }
+</style>
+
+<script>
+var skill_pracs   = new Array(42);
+var resid_pers    = new Array(42);
+var residualFlags = new Array(42);
+var str, int_, wil, dex, con, race, cl, pracs;
+
+var wCost = [1,3,2,4,3,1];
+var tCost = [3,1,2,3,3,1];
+var rCost = [2,2,1,2,2,1];
+var mCost = [3,1,2,3,3,1];
+
+function getPracCost(g) { var c=g==='w'?wCost:g==='t'?tCost:g==='r'?rCost:mCost; return c[cl]||1; }
+
+function resetStats() {
+  // Check for delete races FIRST
+  var raceVal = document.getElementById('sel-race').value;
+  if (raceVal === '98' || raceVal === '99') {
+    showDeleteOverlay(); return;
+  }
+  for (var n=0;n<42;n++) { skill_pracs[n]=0; resid_pers[n]=0; residualFlags[n]=false; }
+  str =parseInt(document.getElementById('sel-str').value);
+  int_=parseInt(document.getElementById('sel-int').value);
+  wil =parseInt(document.getElementById('sel-wil').value);
+  dex =parseInt(document.getElementById('sel-dex').value);
+  con =parseInt(document.getElementById('sel-con').value);
+  race=parseInt(document.getElementById('sel-race').value);
+  cl  =parseInt(document.getElementById('sel-cl').value);
+  pracs=0;
+  filterClassOptions(); renderResidPanel();
+  for (var n=0;n<18;n++) setDisplay('w',n,0,false);
+  for (var n=0;n<10;n++) setDisplay('t',n,0,false);
+  for (var n=0;n<8; n++) setDisplay('r',n,0,false);
+  for (var n=0;n<6; n++) setDisplay('m',n,0,false);
+  updateTooltips(); calc_lvl(); updateWarnings(); updatePracOutput(); updateSummary();
+}
+
+function updateTooltips() {
+  var els=document.querySelectorAll('.skill-name[data-group]');
+  for (var i=0;i<els.length;i++) {
+    var g=els[i].getAttribute('data-group'), cost=getPracCost(g);
+    var base=els[i].getAttribute('data-basetip')||'';
+    els[i].setAttribute('data-tip',base+'  |  Cost: '+cost+' prac'+(cost!==1?'s':'')+' each');
+  }
+}
+
+function gOffset(g) { return g==='w'?0:g==='t'?18:g==='r'?28:36; }
+
+function setDisplay(g, x, val, isResid) {
+  var el=document.getElementById(g+'-skill-'+x);
+  if (!el) return;
+  el.value=''+val;
+  el.className=el.className.replace(/\s*(maxed|residual)/g,'');
+  if (val>=99) el.className+=' maxed';
+  else if (isResid&&val>0) el.className+=' residual';
+  var badge=document.getElementById(g+'-lvl-'+x);
+  if (badge) {
+    var lv=skill_lvl(val);
+    if (val>0) { badge.textContent='Lvl '+lv; badge.className='lvl-badge visible'; }
+    else       { badge.textContent=''; badge.className='lvl-badge'; }
+  }
+  var mbtn=document.getElementById(g+'-max-'+x);
+  if (mbtn) { mbtn.className=val>=99?'prac-btn maxbtn is-maxed':'prac-btn maxbtn'; mbtn.textContent=val>=99?'CLR':'MAX'; }
+  var cnt=document.getElementById(g+'-cnt-'+x);
+  if (cnt) {
+    var c=skill_pracs[gOffset(g)+x];
+    cnt.textContent=c>0?'x'+c:'';
+    cnt.className='prac-count'+(c>0?' active':'');
+  }
+}
+
+function skill_lvl(z) {
+  if (z<14) return 0; if (z<28) return 1; if (z<42) return 2;
+  if (z<56) return 3; if (z<70) return 4; if (z<84) return 5;
+  if (z<98) return 6; return 7;
+}
+
+function calc_lvl() {
+  var lp=(race==2)?17:8, n=1;
+  while (lp<pracs) { n++; lp+=n<=30?(race==0?5:3):(race==2?3:2); }
+  var mm='';
+  if (race==0&&lp>195) mm='!'; if (race==1&&lp>137) mm='!'; if (race==2&&lp>170) mm='!';
+  document.getElementById('inf-pracs').value=pracs;
+  document.getElementById('inf-level').value=n+mm;
+  // Level 51 over-cap warning
+  var wbar = document.getElementById('lvl-warn-bar');
+  if (wbar) {
+    if (n > 51) {
+      wbar.style.display = 'block';
+      wbar.textContent = '⚠  Level ' + n + mm + ' required — you are OVER level 51! Reduce pracs before resetting.';
+    } else {
+      wbar.style.display = 'none';
+    }
+  }
+  saveState();
+}
+
+function add_per(p,s) {
+  if (p<=20) p+=s;
+  else if (p<=40) p+=Math.floor(0.8*s);
+  else if (p<=60) p+=Math.floor(0.5929*s);
+  else if (p<=80) p+=Math.floor(0.4*s);
+  else if (p<=90) p+=Math.floor(0.2*s);
+  else p++;
+  return p;
+}
+
+function calcPer(start,base,count) { var p=base; for (var i=0;i<count;i++) p=add_per(p,start); return p; }
+
+function w_prac(x,k) {
+  var off=x;
+  if (skill_pracs[off]===0&&k===-1) return;
+  if (parseInt(document.getElementById('w-skill-'+x).value)>=99&&k===1) return;
+  if (k!==0) pushUndo();
+  var start=Math.floor(str/2)+Math.floor(dex/4)+Math.floor(con/4);
+  if (k!==0) { skill_pracs[off]+=k; pracs+=k*getPracCost('w'); }
+  var per=calcPer(start,resid_pers[off],skill_pracs[off]);
+  setDisplay('w',x,per,residualFlags[off]);
+  var groups=[[5,6,7],[8,9,10],[11,12,13,14],[15,16,17]];
+  for (var gi=0;gi<groups.length;gi++) {
+    if (groups[gi].indexOf(x)>=0&&k!==0) {
+      for (var pi=0;pi<groups[gi].length;pi++) {
+        var peer=groups[gi][pi];
+        if (peer!==x) {
+          resid_pers[peer]=Math.floor(per*0.4);
+          residualFlags[peer]=(skill_pracs[peer]===0);
+          setDisplay('w',peer,calcPer(start,resid_pers[peer],skill_pracs[peer]),residualFlags[peer]);
+        }
+      }
+    }
+  }
+  calc_lvl(); updateWarnings(); updatePracOutput(); updateSummary();
+}
+
+function t_prac(x,k) {
+  var off=18+x;
+  if (skill_pracs[off]===0&&k===-1) return;
+  if (parseInt(document.getElementById('t-skill-'+x).value)>=99&&k===1) return;
+  if (k!==0) pushUndo();
+  var start=x===0?Math.floor(dex)+Math.floor(int_*3/7):Math.floor(dex*3/4)+Math.floor(int_/4);
+  if (k!==0) { skill_pracs[off]+=k; pracs+=k*getPracCost('t'); }
+  var per=calcPer(start,resid_pers[off],skill_pracs[off]);
+  setDisplay('t',x,per,false);
+  if (x===5&&k!==0) {
+    resid_pers[33]=Math.floor(per*0.4); residualFlags[33]=(skill_pracs[33]===0);
+    var rs=Math.floor((str+int_+wil+dex)/4);
+    setDisplay('r',5,calcPer(rs,resid_pers[33],skill_pracs[33]),residualFlags[33]);
+  }
+  if (x===4&&k!==0) {
+    var ws=Math.floor(str/2)+Math.floor(dex/4)+Math.floor(con/4);
+    for (var bi=5;bi<=7;bi++) {
+      resid_pers[bi]=Math.floor(per*0.4); residualFlags[bi]=(skill_pracs[bi]===0);
+      setDisplay('w',bi,calcPer(ws,resid_pers[bi],skill_pracs[bi]),residualFlags[bi]);
+    }
+  }
+  calc_lvl(); updateWarnings(); updatePracOutput(); updateSummary();
+}
+
+function r_prac(x,k) {
+  var off=28+x;
+  if (skill_pracs[off]===0&&k===-1) return;
+  if (parseInt(document.getElementById('r-skill-'+x).value)>=99&&k===1) return;
+  if (k!==0) pushUndo();
+  var start=Math.floor((str+int_+wil+dex)/4);
+  if (k!==0) { skill_pracs[off]+=k; pracs+=k*getPracCost('r'); }
+  setDisplay('r',x,calcPer(start,resid_pers[off],skill_pracs[off]),residualFlags[off]);
+  calc_lvl(); updateWarnings(); updatePracOutput(); updateSummary();
+}
+
+function m_prac(x,k) {
+  var off=36+x;
+  if (skill_pracs[off]===0&&k===-1) return;
+  if (parseInt(document.getElementById('m-skill-'+x).value)>=99&&k===1) return;
+  if (k!==0) pushUndo();
+  var start=Math.floor(int_);
+  if (k!==0) { skill_pracs[off]+=k; pracs+=k*getPracCost('m'); }
+  setDisplay('m',x,calcPer(start,resid_pers[off],skill_pracs[off]),false);
+  calc_lvl(); updateWarnings(); updatePracOutput(); updateSummary();
+}
+
+
+
+/* ── Pre-existing residuals ── */
+/* ── Residuals panel — class-aware ── */
+// Skills that get prac-reset residuals per class index:
+// cl: 0=Warrior, 1=Rogue, 2=Hunter, 3=FemaleChan, 4=MaleChan, 5=Myrddraal
+var residSkillsByClass = {
+  0: [ {g:'w', x:1,  label:'Kick'},
+       {g:'w', x:3,  label:'Shield Parry'} ],
+  1: [ {g:'t', x:0,  label:'Palm'},
+       {g:'t', x:5,  label:'Sneak'},
+       {g:'t', x:1,  label:'Steal'} ],
+  2: [ {g:'r', x:1,  label:'Ride'},
+       {g:'r', x:2,  label:'Track'} ],
+  3: [],
+  4: [],
+  5: [ {g:'m', x:3,  label:'Fear'},
+       {g:'m', x:2,  label:'Sense Channeling'} ]
+};
+
+function renderResidPanel() {
+  var container = document.getElementById('resid-fields');
+  var noneMsg   = document.getElementById('resid-none');
+  var applyBtn  = document.getElementById('resid-apply-btn');
+  if (!container) return;
+  container.innerHTML = '';
+  var skills = residSkillsByClass[cl] || [];
+  if (skills.length === 0) {
+    noneMsg.style.display = 'block';
+    applyBtn.style.display = 'none';
+    return;
+  }
+  noneMsg.style.display = 'none';
+  applyBtn.style.display = 'inline-block';
+  for (var i=0; i<skills.length; i++) {
+    var sk = skills[i];
+    var fid = 'pr-'+sk.g+'-'+sk.x;
+    var row = document.createElement('div');
+    row.className = 'resid-row';
+    var existing = resid_pers[gOffset(sk.g)+sk.x] || 0;
+    row.innerHTML = '<label>'+sk.label+'</label>'
+      + '<input type="number" id="'+fid+'" min="0" max="99" value="'+existing+'">';
+    container.appendChild(row);
+  }
+}
+
+function applyPreResids() {
+  var skills = residSkillsByClass[cl] || [];
+  for (var i=0; i<skills.length; i++) {
+    var sk = skills[i];
+    var el = document.getElementById('pr-'+sk.g+'-'+sk.x);
+    if (!el) continue;
+    var v = parseInt(el.value)||0;
+    resid_pers[gOffset(sk.g)+sk.x] = v;
+    if (v>0 && skill_pracs[gOffset(sk.g)+sk.x]===0) residualFlags[gOffset(sk.g)+sk.x]=true;
+  }
+  // recompute all displays
+  var ws=Math.floor(str/2)+Math.floor(dex/4)+Math.floor(con/4);
+  for (var i=0;i<18;i++) setDisplay('w',i,calcPer(ws,resid_pers[i],skill_pracs[i]),residualFlags[i]);
+  for (var i=0;i<10;i++) {
+    var ts=i===0?Math.floor(dex)+Math.floor(int_*3/7):Math.floor(dex*3/4)+Math.floor(int_/4);
+    setDisplay('t',i,calcPer(ts,resid_pers[18+i],skill_pracs[18+i]),false);
+  }
+  var rs=Math.floor((str+int_+wil+dex)/4);
+  for (var i=0;i<8;i++) setDisplay('r',i,calcPer(rs,resid_pers[28+i],skill_pracs[28+i]),residualFlags[28+i]);
+  for (var i=0;i<6;i++) setDisplay('m',i,calcPer(int_,resid_pers[36+i],skill_pracs[36+i]),false);
+  updateSummary(); updateWarnings(); updatePracOutput();
+}
+
+/* ── Undo ── */
+var undoStack = [];
+var MAX_UNDO = 50;
+
+function pushUndo() {
+  var snap = {
+    sp: skill_pracs.slice(), rp: resid_pers.slice(), rf: residualFlags.slice(), pracs: pracs
+  };
+  undoStack.push(snap);
+  if (undoStack.length > MAX_UNDO) undoStack.shift();
+  updateUndoBtn();
+}
+
+function updateUndoBtn() {
+  var btn = document.getElementById('undo-btn');
+  if (!btn) return;
+  btn.disabled = undoStack.length === 0;
+  btn.style.opacity = undoStack.length === 0 ? '0.35' : '1';
+}
+
+function doUndo() {
+  if (undoStack.length === 0) return;
+  var snap = undoStack.pop();
+  for (var i=0;i<42;i++) {
+    skill_pracs[i] = snap.sp[i]; resid_pers[i] = snap.rp[i]; residualFlags[i] = snap.rf[i];
+  }
+  pracs = snap.pracs;
+  // recompute all displays
+  var ws=Math.floor(str/2)+Math.floor(dex/4)+Math.floor(con/4);
+  for (var i=0;i<18;i++) setDisplay('w',i,calcPer(ws,resid_pers[i],skill_pracs[i]),residualFlags[i]);
+  for (var i=0;i<10;i++) {
+    var ts=i===0?Math.floor(dex)+Math.floor(int_*3/7):Math.floor(dex*3/4)+Math.floor(int_/4);
+    setDisplay('t',i,calcPer(ts,resid_pers[18+i],skill_pracs[18+i]),false);
+  }
+  var rs=Math.floor((str+int_+wil+dex)/4);
+  for (var i=0;i<8;i++) setDisplay('r',i,calcPer(rs,resid_pers[28+i],skill_pracs[28+i]),residualFlags[28+i]);
+  for (var i=0;i<6;i++) setDisplay('m',i,calcPer(int_,resid_pers[36+i],skill_pracs[36+i]),false);
+  calc_lvl(); updateWarnings(); updatePracOutput(); updateSummary(); updateUndoBtn();
+}
+
+/* ── Shareable URL ── */
+function getShareURL() {
+  var params = new URLSearchParams();
+  params.set('str', str); params.set('int', int_); params.set('wil', wil);
+  params.set('dex', dex); params.set('con', con); params.set('race', race); params.set('cl', cl);
+  params.set('sp', skill_pracs.join(','));
+  params.set('rp', resid_pers.join(','));
+  return window.location.href.split('?')[0] + '?' + params.toString();
+}
+
+function copyShareURL(btn) {
+  var url = getShareURL();
+  navigator.clipboard ? navigator.clipboard.writeText(url) : (function(){
+    var ta=document.createElement('textarea'); ta.value=url;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  })();
+  btn.textContent = '✓ Copied!'; btn.className = btn.className + ' copied';
+  setTimeout(function(){ btn.textContent = '🔗 Share Build'; btn.className = btn.className.replace(' copied',''); }, 1800);
+}
+
+function loadFromURL() {
+  var params = new URLSearchParams(window.location.search);
+  if (!params.get('sp')) return false;
+  try {
+    document.getElementById('sel-str').value  = params.get('str');
+    document.getElementById('sel-int').value  = params.get('int');
+    document.getElementById('sel-wil').value  = params.get('wil');
+    document.getElementById('sel-dex').value  = params.get('dex');
+    document.getElementById('sel-con').value  = params.get('con');
+    document.getElementById('sel-race').value = params.get('race');
+    document.getElementById('sel-cl').value   = params.get('cl');
+    str=parseInt(params.get('str')); int_=parseInt(params.get('int'));
+    wil=parseInt(params.get('wil')); dex=parseInt(params.get('dex'));
+    con=parseInt(params.get('con')); race=parseInt(params.get('race'));
+    cl=parseInt(params.get('cl')); pracs=0;
+    var sp=params.get('sp').split(',').map(Number);
+    var rp=params.get('rp').split(',').map(Number);
+    for (var i=0;i<42;i++) { skill_pracs[i]=0; resid_pers[i]=rp[i]||0; residualFlags[i]=(rp[i]>0); }
+    for (var i=0;i<18;i++) for (var j=0;j<sp[i];j++) w_prac(i,1);
+    for (var j=0;j<sp[22];j++) t_prac(4,1);
+    for (var i=0;i<10;i++) { if(i===4) continue; for (var j=0;j<sp[18+i];j++) t_prac(i,1); }
+    for (var i=0;i<8;i++)  for (var j=0;j<sp[28+i];j++) r_prac(i,1);
+    for (var i=0;i<6;i++)  for (var j=0;j<sp[36+i];j++) m_prac(i,1);
+    filterClassOptions(); renderResidPanel();
+    return true;
+  } catch(e) { return false; }
+}
+
+/* ── Keyboard shortcuts ── */
+// Focused skill tracking
+var focusedG = null, focusedX = null;
+
+function setFocus(g, x) {
+  focusedG = g; focusedX = x;
+  // highlight the row
+  document.querySelectorAll('.skill-row.kb-focus').forEach(function(el){ el.classList.remove('kb-focus'); });
+  var row = document.getElementById(g+'-skill-'+x);
+  if (row) row.closest('.skill-row').classList.add('kb-focus');
+}
+
+// skill order for Tab navigation: w0-17, t0-9, r0-7, m0-5
+var keyNavOrder = [];
+(function(){
+  for(var i=0;i<18;i++) keyNavOrder.push({g:'w',x:i});
+  for(var i=0;i<10;i++) keyNavOrder.push({g:'t',x:i});
+  for(var i=0;i<8;i++)  keyNavOrder.push({g:'r',x:i});
+  for(var i=0;i<6;i++)  keyNavOrder.push({g:'m',x:i});
+})();
+
+document.addEventListener('keydown', function(e) {
+  // Don't fire if user is typing in an input/select
+  var tag = document.activeElement ? document.activeElement.tagName : '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+  if (e.key === 'z' || e.key === 'Z') { if (e.ctrlKey || e.metaKey) { e.preventDefault(); doUndo(); } return; }
+
+  if (focusedG === null) {
+    // nothing focused yet — arrow keys start at first skill
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === '+' || e.key === '-' || e.key === 'm') {
+      setFocus('w', 0); return;
+    }
+    return;
+  }
+
+  // find current index in nav order
+  var curIdx = -1;
+  for (var i=0;i<keyNavOrder.length;i++) {
+    if (keyNavOrder[i].g===focusedG && keyNavOrder[i].x===focusedX) { curIdx=i; break; }
+  }
+
+  if (e.key === 'ArrowDown' || e.key === 'Tab' && !e.shiftKey) {
+    e.preventDefault();
+    var next = (curIdx+1) % keyNavOrder.length;
+    setFocus(keyNavOrder[next].g, keyNavOrder[next].x);
+  } else if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) {
+    e.preventDefault();
+    var prev = (curIdx-1+keyNavOrder.length) % keyNavOrder.length;
+    setFocus(keyNavOrder[prev].g, keyNavOrder[prev].x);
+  } else if (e.key === 'ArrowRight' || e.key === '=' || e.key === '+') {
+    e.preventDefault();
+    pushUndo();
+    if (focusedG==='w') w_prac(focusedX,1);
+    else if (focusedG==='t') t_prac(focusedX,1);
+    else if (focusedG==='r') r_prac(focusedX,1);
+    else m_prac(focusedX,1);
+  } else if (e.key === 'ArrowLeft' || e.key === '-' || e.key === '_') {
+    e.preventDefault();
+    pushUndo();
+    if (focusedG==='w') w_prac(focusedX,-1);
+    else if (focusedG==='t') t_prac(focusedX,-1);
+    else if (focusedG==='r') r_prac(focusedX,-1);
+    else m_prac(focusedX,-1);
+  } else if (e.key === 'm' || e.key === 'M') {
+    e.preventDefault();
+    pushUndo();
+    maxSkill(focusedG, focusedX);
+  } else if (e.key === 'Escape') {
+    focusedG = null; focusedX = null;
+    document.querySelectorAll('.skill-row.kb-focus').forEach(function(el){ el.classList.remove('kb-focus'); });
+  }
+});
+
+/* ── Max-out a skill ── */
+function maxSkill(g, x) {
+  var el = document.getElementById(g+'-skill-'+x);
+  if (!el) return;
+  pushUndo();
+  if (parseInt(el.value) >= 99) {
+    // CLR mode — zero out this skill's pracs
+    var off = gOffset(g)+x;
+    pracs -= skill_pracs[off] * getPracCost(g);
+    skill_pracs[off] = 0;
+    // recompute display (residual may still apply)
+    var start = g==='w' ? Math.floor(str/2)+Math.floor(dex/4)+Math.floor(con/4)
+              : g==='t' ? (x===0 ? Math.floor(dex)+Math.floor(int_*3/7) : Math.floor(dex*3/4)+Math.floor(int_/4))
+              : g==='r' ? Math.floor((str+int_+wil+dex)/4)
+              : Math.floor(int_);
+    setDisplay(g, x, calcPer(start, resid_pers[off], 0), resid_pers[off]>0);
+    calc_lvl(); updateWarnings(); updatePracOutput(); updateSummary();
+  } else {
+    // MAX mode
+    var fn = g==='w'?w_prac : g==='t'?t_prac : g==='r'?r_prac : m_prac;
+    for (var i=0; i<200; i++) {
+      if (parseInt(el.value) >= 99) break;
+      fn(x, 1);
+    }
+  }
+}
+
+function updateWarnings() {
+  var box=document.getElementById('warnings'); box.innerHTML='';
+  var sb=skill_pracs[22], blades=skill_pracs[5]+skill_pracs[6]+skill_pracs[7];
+  if (blades>0&&sb===0) warn(box,'You have warrior blade pracs but Short Blades is unpraced! Short Blades gives a 40% one-way residual to Long/Med/Fencing — visit the Rogue trainer FIRST.');
+  var wn=['Bash','Kick','Rescue','Shield Parry','Charge','Long Blades','Medium Blades','Fencing Blades','Axes','Clubs','Staves','Lances','Spears','Javelins','Polearms','Flails','Whips','Chains'];
+  for (var i=0;i<18;i++) { if ((parseInt(document.getElementById('w-skill-'+i).value)||0)>=99) warn(box,wn[i]+' is maxed at 99%.'); }
+  var tn=['Palm','Steal','Dodge','Hide','Short Blades','Sneak','Backstab','Attack','Pick','Projectiles'];
+  for (var i=0;i<10;i++) { if ((parseInt(document.getElementById('t-skill-'+i).value)||0)>=99) warn(box,tn[i]+' is maxed at 99%.'); }
+}
+function warn(box,msg) { var d=document.createElement('div'); d.className='warning-box'; d.textContent=msg; box.appendChild(d); }
+
+/* ── Practice output ── */
+var wNames=['bash','kick','rescue','shield parry','charge','long blades','medium blades','fencing blades','axes','clubs','staves','lances','spears','javelins','polearms','flails','whips','chains'];
+var tNames=['palm','steal','dodge','hide','short blades','sneak','backstab','attack','pick','projectiles'];
+var rNames=['search','ride','track','notice','swim','ranger sneak','wisdom lore','survival'];
+var mNames=['fade','sense','sense channeling','fear','compel','darken'];
+
+/* Display names for summary (Title Case) */
+var wNamesD=['Bash','Kick','Rescue','Shield Parry','Charge','Long Blades','Medium Blades','Fencing Blades','Axes','Clubs','Staves','Lances','Spears','Javelins','Polearms','Flails','Whips','Chains'];
+var tNamesD=['Palm','Steal','Dodge','Hide','Short Blades','Sneak','Backstab','Attack','Pick','Projectiles'];
+var rNamesD=['Search','Ride','Track','Notice','Swim','Ranger Sneak','Wisdom Lore','Survival'];
+var mNamesD=['Fade','Sense','Sense Channeling','Fear','Compel','Darken'];
+var rTiered=[1,6,7]; // indices with level tiers
+
+function buildLines(names,offset) {
+  var lines=[];
+  for (var i=0;i<names.length;i++) for (var j=0;j<skill_pracs[i+offset];j++) lines.push('practice '+names[i]);
+  return lines;
+}
+
+function updatePracOutput() {
+  var rogueLines=[];
+  for (var j=0;j<skill_pracs[22];j++) rogueLines.push('practice short blades');
+  for (var i=0;i<tNames.length;i++) { if (i===4) continue; for (var j=0;j<skill_pracs[18+i];j++) rogueLines.push('practice '+tNames[i]); }
+  setOut('warrior',  buildLines(wNames,0));
+  setOut('rogue',    rogueLines);
+  setOut('hunter',   buildLines(rNames,28));
+  setOut('myrddraal',buildLines(mNames,36));
+  var ct=document.getElementById('rogue-count');
+  if (ct) {
+    var sb=skill_pracs[22], bl=skill_pracs[5]+skill_pracs[6]+skill_pracs[7];
+    if (rogueLines.length===0) ct.innerHTML='&mdash;';
+    else if (sb>0&&bl>0) ct.innerHTML='<span>'+rogueLines.length+'</span> commands &nbsp;&#x2691; sblades first';
+    else if (bl>0&&sb===0) ct.innerHTML='<span style="color:var(--red)">'+rogueLines.length+'</span> commands &nbsp;&#x26A0; add short blades!';
+    else ct.innerHTML='<span>'+rogueLines.length+'</span> commands';
+  }
+}
+
+function setOut(name,lines) {
+  var ta=document.getElementById(name+'-prac-out');
+  var ct=document.getElementById(name+'-count');
+  if (!ta) return;
+  ta.value=lines.length?lines.join('\n'):'(none)';
+  if (ct&&name!=='rogue') ct.innerHTML=lines.length?'<span>'+lines.length+'</span> commands':'&mdash;';
+}
+
+function copyPracText(id,btn) {
+  var ta=document.getElementById(id);
+  if (!ta||ta.value==='(none)') return;
+  ta.select(); document.execCommand('copy');
+  btn.className='copy-btn copied'; btn.value='✓ Copied!';
+  setTimeout(function(){ btn.className='copy-btn'; btn.value='Copy to clipboard'; },1800);
+}
+
+/* ── Summary ── */
+function updateSummary() {
+  var empty = document.getElementById('summary-empty');
+  var list  = document.getElementById('summary-list');
+  var cpBtn = document.getElementById('copy-summary-btn');
+
+  var allItems = [];
+
+  for (var i=0;i<18;i++) {
+    var val=parseInt(document.getElementById('w-skill-'+i).value)||0;
+    if (val>0) allItems.push({name:wNamesD[i], val:val, lvl:-1, resid:residualFlags[i]&&skill_pracs[i]===0});
+  }
+  for (var i=0;i<10;i++) {
+    var val=parseInt(document.getElementById('t-skill-'+i).value)||0;
+    if (val>0) allItems.push({name:tNamesD[i], val:val, lvl:-1, resid:false});
+  }
+  for (var i=0;i<8;i++) {
+    var val=parseInt(document.getElementById('r-skill-'+i).value)||0;
+    if (val>0) {
+      var lvl=(rTiered.indexOf(i)>=0)?skill_lvl(val):-1;
+      allItems.push({name:rNamesD[i], val:val, lvl:lvl, resid:residualFlags[28+i]&&skill_pracs[28+i]===0});
+    }
+  }
+  for (var i=0;i<6;i++) {
+    var val=parseInt(document.getElementById('m-skill-'+i).value)||0;
+    if (val>0) allItems.push({name:mNamesD[i], val:val, lvl:-1, resid:false});
+  }
+
+  if (allItems.length===0) {
+    empty.style.display='block'; list.style.display='none';
+    if (cpBtn) cpBtn.style.display='none';
+    return;
+  }
+  empty.style.display='none'; list.style.display='block';
+  if (cpBtn) cpBtn.style.display='inline-block';
+  list.innerHTML='';
+
+  for (var i=0;i<allItems.length;i++) {
+    var it=allItems[i];
+    var row=document.createElement('div'); row.className='summary-item';
+    var vspan=document.createElement('span'); vspan.className='summary-val'; vspan.textContent=it.val;
+    var nspan=document.createElement('span'); nspan.className='summary-name'; nspan.textContent=it.name;
+    row.appendChild(vspan); row.appendChild(nspan);
+    if (it.lvl>=0) {
+      var lspan=document.createElement('span'); lspan.className='summary-lvl'; lspan.textContent='Lvl '+it.lvl;
+      row.appendChild(lspan);
+    }
+    if (it.resid) {
+      var rspan=document.createElement('span'); rspan.className='summary-resid'; rspan.textContent='residual';
+      row.appendChild(rspan);
+    }
+    list.appendChild(row);
+  }
+}
+
+function copySummary(btn) {
+  var allItems = [];
+  for (var i=0;i<18;i++) {
+    var val=parseInt(document.getElementById('w-skill-'+i).value)||0;
+    if (val>0) allItems.push(val+' '+wNamesD[i]);
+  }
+  for (var i=0;i<10;i++) {
+    var val=parseInt(document.getElementById('t-skill-'+i).value)||0;
+    if (val>0) allItems.push(val+' '+tNamesD[i]);
+  }
+  for (var i=0;i<8;i++) {
+    var val=parseInt(document.getElementById('r-skill-'+i).value)||0;
+    if (val>0) {
+      var extra = (rTiered.indexOf(i)>=0) ? ' (level '+skill_lvl(val)+')' : '';
+      allItems.push(val+' '+rNamesD[i]+extra);
+    }
+  }
+  for (var i=0;i<6;i++) {
+    var val=parseInt(document.getElementById('m-skill-'+i).value)||0;
+    if (val>0) allItems.push(val+' '+mNamesD[i]);
+  }
+  var text = 'You have practiced:\n' + allItems.join('\n');
+  navigator.clipboard ? navigator.clipboard.writeText(text) : (function(){
+    var ta=document.createElement('textarea'); ta.value=text;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  })();
+  btn.className='copy-btn copied'; btn.textContent='✓ Copied!';
+  setTimeout(function(){ btn.className='copy-btn'; btn.textContent='Copy Summary'; },1800);
+}
+
+/* ── localStorage ── */
+function saveState() {
+  try { localStorage.setItem('wotmud_prac_v2',JSON.stringify({str:str,int_:int_,wil:wil,dex:dex,con:con,race:race,cl:cl,sp:skill_pracs.slice(),rp:resid_pers.slice(),rf:residualFlags.slice()})); } catch(e){}
+}
+
+function loadState() {
+  try {
+    var raw=localStorage.getItem('wotmud_prac_v2'); if (!raw) return false;
+    var s=JSON.parse(raw);
+    document.getElementById('sel-str').value=s.str; document.getElementById('sel-int').value=s.int_;
+    document.getElementById('sel-wil').value=s.wil; document.getElementById('sel-dex').value=s.dex;
+    document.getElementById('sel-con').value=s.con; document.getElementById('sel-race').value=s.race;
+    document.getElementById('sel-cl').value=s.cl;
+    str=parseInt(s.str); int_=parseInt(s.int_); wil=parseInt(s.wil); dex=parseInt(s.dex);
+    con=parseInt(s.con); race=parseInt(s.race); cl=parseInt(s.cl); pracs=0;
+    for (var i=0;i<42;i++) { skill_pracs[i]=0; resid_pers[i]=s.rp[i]||0; residualFlags[i]=s.rf[i]||false; }
+    var sp=s.sp;
+    for (var i=0;i<18;i++) for (var j=0;j<sp[i];j++) w_prac(i,1);
+    for (var j=0;j<sp[22];j++) t_prac(4,1);
+    for (var i=0;i<10;i++) { if(i===4) continue; for (var j=0;j<sp[18+i];j++) t_prac(i,1); }
+    for (var i=0;i<8;i++)  for (var j=0;j<sp[28+i];j++) r_prac(i,1);
+    for (var i=0;i<6;i++)  for (var j=0;j<sp[36+i];j++) m_prac(i,1);
+    return true;
+  } catch(e){ return false; }
+}
+
+
+/* ── Theme toggle ── */
+function toggleTheme() {
+  var body = document.body;
+  var btn  = document.getElementById('theme-toggle');
+  if (body.classList.contains('light')) {
+    body.classList.remove('light');
+    btn.textContent = '☀ Light Mode';
+    localStorage.setItem('wotmud_theme','dark');
+  } else {
+    body.classList.add('light');
+    btn.textContent = '🌙 Dark Mode';
+    localStorage.setItem('wotmud_theme','light');
+  }
+}
+
+/* ── Delete overlay ── */
+function showDeleteOverlay() {
+  document.getElementById('delete-overlay').classList.add('active');
+}
+function hideDeleteOverlay() {
+  document.getElementById('delete-overlay').classList.remove('active');
+  // Reset race to Human
+  document.getElementById('sel-race').value = '0';
+  resetStats();
+}
+
+/* ── Filter class dropdown based on race ── */
+function filterClassOptions() {
+  var raceVal  = parseInt(document.getElementById('sel-race').value);
+  var clSel    = document.getElementById('sel-cl');
+  var isMyrd   = (raceVal === 2);
+  var isHuman  = (raceVal === 0);
+
+  for (var i=0; i<clSel.options.length; i++) {
+    var v = clSel.options[i].value;
+    // Myrddraal class — only for Myrddraal race
+    if (v === '5') {
+      clSel.options[i].disabled = !isMyrd;
+      clSel.options[i].style.display = isMyrd ? '' : 'none';
+    }
+    // Channeler classes — only for Human race
+    if (v === '3' || v === '4') {
+      clSel.options[i].disabled = !isHuman;
+      clSel.options[i].style.display = isHuman ? '' : 'none';
+    }
+  }
+
+  // If current class is no longer valid, pick a sensible default
+  var cur = clSel.value;
+  if (isMyrd) {
+    clSel.value = '5';
+  } else if ((cur === '3' || cur === '4') && !isHuman) {
+    clSel.value = '2'; // fall back to Hunter
+  } else if (cur === '5' && !isMyrd) {
+    clSel.value = '2';
+  }
+}
+
+window.addEventListener('DOMContentLoaded',function() {
+  // Apply saved theme
+  var savedTheme = localStorage.getItem('wotmud_theme');
+  var btn = document.getElementById('theme-toggle');
+  if (savedTheme === 'light') {
+    document.body.classList.add('light');
+    if (btn) btn.textContent = '🌙 Dark Mode';
+  } else {
+    if (btn) btn.textContent = '☀ Light Mode';
+  }
+  str=19;int_=14;wil=15;dex=18;con=18;cl=2;race=5;pracs=0;
+  for (var n=0;n<42;n++) { skill_pracs[n]=0;resid_pers[n]=0;residualFlags[n]=false; }
+  filterClassOptions();
+  if (loadFromURL()) {
+    updateTooltips(); calc_lvl(); updateWarnings(); updatePracOutput(); updateSummary();
+  } else if (!loadState()) {
+    resetStats();
+  } else {
+    updateTooltips(); calc_lvl(); updateWarnings(); updatePracOutput(); updateSummary();
+    filterClassOptions(); renderResidPanel();
+  }
+  updateUndoBtn();
+});
+</script>
+</head>
+<body>
+
+<button id="theme-toggle" onclick="toggleTheme()">☀ Light Mode</button>
+
+<div id="delete-overlay" onclick="hideDeleteOverlay()">
+  <h1>DELETE<br>YOURSELF!</h1>
+  <p>click anywhere to go back</p>
+</div>
+
+<div id="header">
+  <h1>WoTMUD Prac Trainer</h1>
+  <div class="subtitle">v2.0 &nbsp;&middot;&nbsp; wheel of time mud skill calculator &nbsp;&middot;&nbsp; by faul</div>
+</div>
+
+<div id="stats-bar">
+  <div class="stat-group"><label>STR</label><select id="sel-str" onchange="resetStats()"><option value=5>5<option value=6>6<option value=7>7<option value=8>8<option value=9>9<option value=10>10<option value=11>11<option value=12>12<option value=13>13<option value=14>14<option value=15>15<option value=16>16<option value=17>17<option value=18>18<option value=19 selected>19<option value=20>20<option value=21>21</select></div>
+  <div class="stat-group"><label>INT</label><select id="sel-int" onchange="resetStats()"><option value=5>5<option value=6>6<option value=7>7<option value=8>8<option value=9>9<option value=10>10<option value=11>11<option value=12>12<option value=13>13<option value=14>14<option value=15>15<option value=16>16<option value=17>17<option value=18 selected>18<option value=19>19</select></div>
+  <div class="stat-group"><label>WIL</label><select id="sel-wil" onchange="resetStats()"><option value=5>5<option value=6>6<option value=7>7<option value=8>8<option value=9>9<option value=10>10<option value=11>11<option value=12>12<option value=13>13<option value=14>14<option value=15>15<option value=16 selected>16<option value=17>17<option value=18>18<option value=19>19</select></div>
+  <div class="stat-group"><label>DEX</label><select id="sel-dex" onchange="resetStats()"><option value=5>5<option value=6>6<option value=7>7<option value=8>8<option value=9>9<option value=10>10<option value=11>11<option value=12>12<option value=13>13<option value=14>14<option value=15>15<option value=16>16<option value=17>17<option value=18>18<option value=19 selected>19</select></div>
+  <div class="stat-group"><label>CON</label><select id="sel-con" onchange="resetStats()"><option value=5>5<option value=6>6<option value=7>7<option value=8>8<option value=9>9<option value=10>10<option value=11>11<option value=12>12<option value=13>13<option value=14>14<option value=15>15<option value=16>16<option value=17 selected>17<option value=18>18<option value=19>19</select></div>
+  &nbsp;&nbsp;
+  <div class="stat-group"><label>Race</label><select id="sel-race" onchange="resetStats()"><option value=0>Human<option value=1>Trolloc<option value=2 selected>Myrddraal<option value=98>Seanchan<option value=99>Grayman</select></div>
+  <div class="stat-group"><label>Class</label><select id="sel-cl" onchange="resetStats()"><option value=0>Warrior<option value=1>Rogue<option value=2>Hunter<option value=3>Female Channeler<option value=4>Male Channeler<option value=5 selected>Myrddraal</select></div>
+  <br>
+  <div class="info-group">Pracs used: <input type="text" id="inf-pracs" readonly></div>
+  <div class="info-group">Level required: <input type="text" id="inf-level" readonly></div>
+  <input type="button" value="Reset All" onclick="resetStats()">
+  <button id="undo-btn" class="action-btn" onclick="doUndo()" disabled>↩ Undo</button>
+  <button class="action-btn" onclick="copyShareURL(this)">🔗 Share Build</button>
+</div>
+<div id="kb-hint">Keyboard: <b>↑↓</b> navigate &nbsp;·&nbsp; <b>→ / +</b> prac up &nbsp;·&nbsp; <b>← / −</b> prac down &nbsp;·&nbsp; <b>M</b> max &nbsp;·&nbsp; <b>Ctrl+Z</b> undo &nbsp;·&nbsp; <b>Esc</b> clear focus</div>
+
+
+<div id="resid-section">
+  <div id="resid-header">
+    <span class="rt-label">Prac Reset Residuals</span>
+    <span class="rt-hint">— enter starting values from your last prac reset</span>
+  </div>
+  <div id="resid-none" style="display:none">No prac-reset residuals for this class.</div>
+  <div id="resid-fields" class="resid-fields"></div>
+  <button id="resid-apply-btn" class="resid-apply" onclick="applyPreResids()" style="display:none">Apply</button>
+</div>
+
+<div id="lvl-warn-bar" style="display:none"></div>
+
+<div id="skill-panels">
+
+  <!-- WARRIOR -->
+  <div class="skill-panel">
+    <div class="panel-header">W a r r i o r &nbsp; S k i l l s</div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="STR/DEX/CON-based">Bash</span><span class="prac-count" id="w-cnt-0"></span><span class="skill-val"><input type="text" id="w-skill-0" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(0,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(0,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-0" href="javascript:void(0);" onclick="maxSkill('w',0);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="STR/DEX/CON-based">Kick</span><span class="prac-count" id="w-cnt-1"></span><span class="skill-val"><input type="text" id="w-skill-1" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(1,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(1,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-1" href="javascript:void(0);" onclick="maxSkill('w',1);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="STR/DEX/CON-based">Rescue</span><span class="prac-count" id="w-cnt-2"></span><span class="skill-val"><input type="text" id="w-skill-2" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(2,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(2,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-2" href="javascript:void(0);" onclick="maxSkill('w',2);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="STR/DEX/CON-based">Shield Parry</span><span class="prac-count" id="w-cnt-3"></span><span class="skill-val"><input type="text" id="w-skill-3" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(3,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(3,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-3" href="javascript:void(0);" onclick="maxSkill('w',3);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="STR/DEX/CON-based">Charge</span><span class="prac-count" id="w-cnt-4"></span><span class="skill-val"><input type="text" id="w-skill-4" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(4,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(4,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-4" href="javascript:void(0);" onclick="maxSkill('w',4);return false;">MAX</a></span></div>
+    <div class="skill-row group-divider"><span class="skill-name" data-group="w" data-basetip="Blades group — cross-trains Med/Fencing at 40%">Long Blades</span><span class="prac-count" id="w-cnt-5"></span><span class="skill-val"><input type="text" id="w-skill-5" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(5,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(5,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-5" href="javascript:void(0);" onclick="maxSkill('w',5);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="Blades group — cross-trains Long/Fencing at 40%">Medium Blades</span><span class="prac-count" id="w-cnt-6"></span><span class="skill-val"><input type="text" id="w-skill-6" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(6,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(6,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-6" href="javascript:void(0);" onclick="maxSkill('w',6);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="Blades group — cross-trains Long/Med at 40%">Fencing Blades</span><span class="prac-count" id="w-cnt-7"></span><span class="skill-val"><input type="text" id="w-skill-7" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(7,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(7,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-7" href="javascript:void(0);" onclick="maxSkill('w',7);return false;">MAX</a></span></div>
+    <div class="skill-row group-divider"><span class="skill-name" data-group="w" data-basetip="Blunt group — cross-trains Clubs/Staves at 40%">Axes</span><span class="prac-count" id="w-cnt-8"></span><span class="skill-val"><input type="text" id="w-skill-8" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(8,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(8,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-8" href="javascript:void(0);" onclick="maxSkill('w',8);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="Blunt group — cross-trains Axes/Staves at 40%">Clubs</span><span class="prac-count" id="w-cnt-9"></span><span class="skill-val"><input type="text" id="w-skill-9" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(9,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(9,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-9" href="javascript:void(0);" onclick="maxSkill('w',9);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="Blunt group — cross-trains Axes/Clubs at 40%">Staves</span><span class="prac-count" id="w-cnt-10"></span><span class="skill-val"><input type="text" id="w-skill-10" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(10,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(10,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-10" href="javascript:void(0);" onclick="maxSkill('w',10);return false;">MAX</a></span></div>
+    <div class="skill-row group-divider"><span class="skill-name" data-group="w" data-basetip="Polearm group — cross-trains Spears/Javelins/Polearms at 40%">Lances</span><span class="prac-count" id="w-cnt-11"></span><span class="skill-val"><input type="text" id="w-skill-11" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(11,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(11,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-11" href="javascript:void(0);" onclick="maxSkill('w',11);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="Polearm group — cross-trains Lances/Javelins/Polearms at 40%">Spears</span><span class="prac-count" id="w-cnt-12"></span><span class="skill-val"><input type="text" id="w-skill-12" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(12,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(12,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-12" href="javascript:void(0);" onclick="maxSkill('w',12);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="Polearm group — cross-trains Lances/Spears/Polearms at 40%">Javelins</span><span class="prac-count" id="w-cnt-13"></span><span class="skill-val"><input type="text" id="w-skill-13" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(13,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(13,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-13" href="javascript:void(0);" onclick="maxSkill('w',13);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="Polearm group — cross-trains Lances/Spears/Javelins at 40%">Polearms</span><span class="prac-count" id="w-cnt-14"></span><span class="skill-val"><input type="text" id="w-skill-14" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(14,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(14,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-14" href="javascript:void(0);" onclick="maxSkill('w',14);return false;">MAX</a></span></div>
+    <div class="skill-row group-divider"><span class="skill-name" data-group="w" data-basetip="Flex group — cross-trains Whips/Chains at 40%">Flails</span><span class="prac-count" id="w-cnt-15"></span><span class="skill-val"><input type="text" id="w-skill-15" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(15,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(15,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-15" href="javascript:void(0);" onclick="maxSkill('w',15);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="Flex group — cross-trains Flails/Chains at 40%">Whips</span><span class="prac-count" id="w-cnt-16"></span><span class="skill-val"><input type="text" id="w-skill-16" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(16,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(16,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-16" href="javascript:void(0);" onclick="maxSkill('w',16);return false;">MAX</a></span></div>
+    <div class="skill-row"><span class="skill-name" data-group="w" data-basetip="Flex group — cross-trains Flails/Whips at 40%">Chains</span><span class="prac-count" id="w-cnt-17"></span><span class="skill-val"><input type="text" id="w-skill-17" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="w_prac(17,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="w_prac(17,1);return false;">+</a><a class="prac-btn maxbtn" id="w-max-17" href="javascript:void(0);" onclick="maxSkill('w',17);return false;">MAX</a></span></div>
+  </div>
+
+  <div class="skill-panel-right">
+
+    <!-- ROGUE -->
+    <div class="skill-panel">
+      <div class="panel-header">R o g u e &nbsp; S k i l l s</div>
+      <div class="skill-row"><span class="skill-name" data-group="t" data-basetip="DEX + INT*3/7">Palm</span><span class="prac-count" id="t-cnt-0"></span><span class="skill-val"><input type="text" id="t-skill-0" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(0,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(0,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-0" href="javascript:void(0);" onclick="maxSkill('t',0);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="t" data-basetip="DEX*3/4 + INT/4">Steal</span><span class="prac-count" id="t-cnt-1"></span><span class="skill-val"><input type="text" id="t-skill-1" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(1,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(1,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-1" href="javascript:void(0);" onclick="maxSkill('t',1);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="t" data-basetip="DEX*3/4 + INT/4">Dodge</span><span class="prac-count" id="t-cnt-2"></span><span class="skill-val"><input type="text" id="t-skill-2" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(2,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(2,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-2" href="javascript:void(0);" onclick="maxSkill('t',2);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="t" data-basetip="DEX*3/4 + INT/4">Hide</span><span class="prac-count" id="t-cnt-3"></span><span class="skill-val"><input type="text" id="t-skill-3" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(3,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(3,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-3" href="javascript:void(0);" onclick="maxSkill('t',3);return false;">MAX</a></span></div>
+      <div class="skill-row group-divider"><span class="skill-name" data-group="t" data-basetip="⚑ ONE-WAY: gives 40% residual to Long/Med/Fencing — prac FIRST!">Short Blades ⚑</span><span class="prac-count" id="t-cnt-4"></span><span class="skill-val"><input type="text" id="t-skill-4" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(4,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(4,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-4" href="javascript:void(0);" onclick="maxSkill('t',4);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="t" data-basetip="DEX*3/4 + INT/4 — gives 40% residual to Ranger Sneak">Sneak</span><span class="prac-count" id="t-cnt-5"></span><span class="skill-val"><input type="text" id="t-skill-5" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(5,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(5,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-5" href="javascript:void(0);" onclick="maxSkill('t',5);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="t" data-basetip="DEX*3/4 + INT/4">Backstab</span><span class="prac-count" id="t-cnt-6"></span><span class="skill-val"><input type="text" id="t-skill-6" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(6,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(6,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-6" href="javascript:void(0);" onclick="maxSkill('t',6);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="t" data-basetip="DEX*3/4 + INT/4">Attack</span><span class="prac-count" id="t-cnt-7"></span><span class="skill-val"><input type="text" id="t-skill-7" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(7,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(7,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-7" href="javascript:void(0);" onclick="maxSkill('t',7);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="t" data-basetip="DEX*3/4 + INT/4">Pick</span><span class="prac-count" id="t-cnt-8"></span><span class="skill-val"><input type="text" id="t-skill-8" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(8,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(8,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-8" href="javascript:void(0);" onclick="maxSkill('t',8);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="t" data-basetip="DEX*3/4 + INT/4">Projectiles</span><span class="prac-count" id="t-cnt-9"></span><span class="skill-val"><input type="text" id="t-skill-9" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="t_prac(9,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="t_prac(9,1);return false;">+</a><a class="prac-btn maxbtn" id="t-max-9" href="javascript:void(0);" onclick="maxSkill('t',9);return false;">MAX</a></span></div>
+    </div>
+
+    <!-- HUNTER -->
+    <div class="skill-panel">
+      <div class="panel-header">H u n t e r &nbsp; S k i l l s</div>
+      <div class="skill-row"><span class="skill-name" data-group="r" data-basetip="STR+INT+WIL+DEX avg">Search</span><span class="prac-count" id="r-cnt-0"></span><span class="skill-val"><input type="text" id="r-skill-0" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="r_prac(0,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="r_prac(0,1);return false;">+</a><a class="prac-btn maxbtn" id="r-max-0" href="javascript:void(0);" onclick="maxSkill('r',0);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="r" data-basetip="Tiered skill — levels 0-7">Ride</span><span class="prac-count" id="r-cnt-1"></span><span class="skill-val"><input type="text" id="r-skill-1" readonly value="0"></span><span class="skill-pct">%</span><span id="r-lvl-1" class="lvl-badge"></span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="r_prac(1,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="r_prac(1,1);return false;">+</a><a class="prac-btn maxbtn" id="r-max-1" href="javascript:void(0);" onclick="maxSkill('r',1);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="r" data-basetip="STR+INT+WIL+DEX avg">Track</span><span class="prac-count" id="r-cnt-2"></span><span class="skill-val"><input type="text" id="r-skill-2" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="r_prac(2,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="r_prac(2,1);return false;">+</a><a class="prac-btn maxbtn" id="r-max-2" href="javascript:void(0);" onclick="maxSkill('r',2);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="r" data-basetip="STR+INT+WIL+DEX avg">Notice</span><span class="prac-count" id="r-cnt-3"></span><span class="skill-val"><input type="text" id="r-skill-3" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="r_prac(3,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="r_prac(3,1);return false;">+</a><a class="prac-btn maxbtn" id="r-max-3" href="javascript:void(0);" onclick="maxSkill('r',3);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="r" data-basetip="STR+INT+WIL+DEX avg">Swim</span><span class="prac-count" id="r-cnt-4"></span><span class="skill-val"><input type="text" id="r-skill-4" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="r_prac(4,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="r_prac(4,1);return false;">+</a><a class="prac-btn maxbtn" id="r-max-4" href="javascript:void(0);" onclick="maxSkill('r',4);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="r" data-basetip="Receives 40% residual from Rogue Sneak (not the other way)">Ranger Sneak</span><span class="prac-count" id="r-cnt-5"></span><span class="skill-val"><input type="text" id="r-skill-5" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="r_prac(5,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="r_prac(5,1);return false;">+</a><a class="prac-btn maxbtn" id="r-max-5" href="javascript:void(0);" onclick="maxSkill('r',5);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="r" data-basetip="Tiered skill — levels 0-7">Wisdom Lore</span><span class="prac-count" id="r-cnt-6"></span><span class="skill-val"><input type="text" id="r-skill-6" readonly value="0"></span><span class="skill-pct">%</span><span id="r-lvl-6" class="lvl-badge"></span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="r_prac(6,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="r_prac(6,1);return false;">+</a><a class="prac-btn maxbtn" id="r-max-6" href="javascript:void(0);" onclick="maxSkill('r',6);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="r" data-basetip="Tiered skill — levels 0-7">Survival</span><span class="prac-count" id="r-cnt-7"></span><span class="skill-val"><input type="text" id="r-skill-7" readonly value="0"></span><span class="skill-pct">%</span><span id="r-lvl-7" class="lvl-badge"></span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="r_prac(7,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="r_prac(7,1);return false;">+</a><a class="prac-btn maxbtn" id="r-max-7" href="javascript:void(0);" onclick="maxSkill('r',7);return false;">MAX</a></span></div>
+    </div>
+
+    <!-- MYRDDRAAL -->
+    <div class="skill-panel">
+      <div class="panel-header">M y r d d r a a l &nbsp; S k i l l s</div>
+      <div class="skill-row"><span class="skill-name" data-group="m" data-basetip="INT-based">Fade</span><span class="prac-count" id="m-cnt-0"></span><span class="skill-val"><input type="text" id="m-skill-0" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="m_prac(0,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="m_prac(0,1);return false;">+</a><a class="prac-btn maxbtn" id="m-max-0" href="javascript:void(0);" onclick="maxSkill('m',0);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="m" data-basetip="INT-based">Sense</span><span class="prac-count" id="m-cnt-1"></span><span class="skill-val"><input type="text" id="m-skill-1" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="m_prac(1,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="m_prac(1,1);return false;">+</a><a class="prac-btn maxbtn" id="m-max-1" href="javascript:void(0);" onclick="maxSkill('m',1);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="m" data-basetip="INT-based">Sense Channeling</span><span class="prac-count" id="m-cnt-2"></span><span class="skill-val"><input type="text" id="m-skill-2" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="m_prac(2,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="m_prac(2,1);return false;">+</a><a class="prac-btn maxbtn" id="m-max-2" href="javascript:void(0);" onclick="maxSkill('m',2);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="m" data-basetip="INT-based">Fear</span><span class="prac-count" id="m-cnt-3"></span><span class="skill-val"><input type="text" id="m-skill-3" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="m_prac(3,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="m_prac(3,1);return false;">+</a><a class="prac-btn maxbtn" id="m-max-3" href="javascript:void(0);" onclick="maxSkill('m',3);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="m" data-basetip="INT-based">Compel</span><span class="prac-count" id="m-cnt-4"></span><span class="skill-val"><input type="text" id="m-skill-4" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="m_prac(4,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="m_prac(4,1);return false;">+</a><a class="prac-btn maxbtn" id="m-max-4" href="javascript:void(0);" onclick="maxSkill('m',4);return false;">MAX</a></span></div>
+      <div class="skill-row"><span class="skill-name" data-group="m" data-basetip="INT-based">Darken</span><span class="prac-count" id="m-cnt-5"></span><span class="skill-val"><input type="text" id="m-skill-5" readonly value="0"></span><span class="skill-pct">%</span><span class="skill-btns"><a class="prac-btn minus" href="javascript:void(0);" onclick="m_prac(5,-1);return false;">&minus;</a><a class="prac-btn plus" href="javascript:void(0);" onclick="m_prac(5,1);return false;">+</a><a class="prac-btn maxbtn" id="m-max-5" href="javascript:void(0);" onclick="maxSkill('m',5);return false;">MAX</a></span></div>
+    </div>
+
+  </div>
+</div>
+
+<div id="warnings"></div>
+
+<!-- PRACTICE OUTPUT -->
+<div id="prac-output-section">
+  <h3>Practice Commands &mdash; Copy &amp; Paste into MUD</h3>
+  <div class="trainer-blocks">
+    <div class="trainer-block">
+      <h4>Warrior Trainer</h4>
+      <div class="trainer-count" id="warrior-count">&mdash;</div>
+      <textarea id="warrior-prac-out" readonly>(none)</textarea>
+      <input type="button" class="copy-btn" value="Copy to clipboard" onclick="copyPracText('warrior-prac-out',this)">
+    </div>
+    <div class="trainer-block">
+      <h4>Rogue Trainer</h4>
+      <div class="trainer-count" id="rogue-count">&mdash;</div>
+      <textarea id="rogue-prac-out" readonly>(none)</textarea>
+      <input type="button" class="copy-btn" value="Copy to clipboard" onclick="copyPracText('rogue-prac-out',this)">
+    </div>
+    <div class="trainer-block">
+      <h4>Hunter Trainer</h4>
+      <div class="trainer-count" id="hunter-count">&mdash;</div>
+      <textarea id="hunter-prac-out" readonly>(none)</textarea>
+      <input type="button" class="copy-btn" value="Copy to clipboard" onclick="copyPracText('hunter-prac-out',this)">
+    </div>
+    <div class="trainer-block">
+      <h4>Myrddraal Trainer</h4>
+      <div class="trainer-count" id="myrddraal-count">&mdash;</div>
+      <textarea id="myrddraal-prac-out" readonly>(none)</textarea>
+      <input type="button" class="copy-btn" value="Copy to clipboard" onclick="copyPracText('myrddraal-prac-out',this)">
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="summary-section">
+  <div id="summary-header">
+    <h3>You Have Practiced</h3>
+    <button id="copy-summary-btn" class="copy-btn" style="display:none;width:auto;" onclick="copySummary(this)">Copy Summary</button>
+  </div>
+  <div id="summary-empty">No skills practiced yet.</div>
+  <div id="summary-list" style="display:none"></div>
+</div>
+
+<div id="footer">R I G &nbsp; S U C K S</div>
+
+</body>
+</html>
