@@ -4,10 +4,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WoTMUD Prac Trainer</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600;700&display=swap');
 
   :root {
-    --font:       'Inconsolata', 'Courier New', monospace;
+    --font:       'Atkinson Hyperlegible', 'Verdana', sans-serif;
+    --font-mono:  'Inconsolata', 'Courier New', monospace;
     --bg:         #1e1e1e;
     --bg-panel:   #2a2a2a;
     --bg-row1:    #2e2e2e;
@@ -155,7 +157,7 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5; }
 
   /* ── HEADER ── */
   #header {
@@ -167,30 +169,30 @@
     font-size: 22px; color: var(--text-head);
     letter-spacing: 5px; text-transform: uppercase; font-weight: 600;
   }
-  #header .subtitle { font-size: 10px; color: var(--text-dim); letter-spacing: 3px; margin-top: 5px; }
+  #header .subtitle { font-size: 12px; color: var(--text-dim); letter-spacing: 3px; margin-top: 5px; }
 
   /* ── STATS BAR ── */
   #stats-bar {
     background: var(--bg-panel); border: 1px solid var(--border);
-    padding: 10px 14px; margin: 0 8px 10px; text-align: center; font-size: 11px;
+    padding: 10px 14px; margin: 0 8px 10px; text-align: center; font-size: 13px;
   }
   #stats-bar select {
     background: #222; color: var(--text);
-    border: 1px solid var(--border-lit); font-family: var(--font); font-size: 11px;
+    border: 1px solid var(--border-lit); font-family: var(--font); font-size: 13px;
     padding: 2px 3px; margin: 0 2px;
   }
   #stats-bar select option { background: #222; }
-  #stats-bar label { color: var(--text-dim); margin-right: 2px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  #stats-bar label { color: var(--text-dim); margin-right: 2px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
   #stats-bar .stat-group { display: inline-block; margin: 2px 5px; }
   #stats-bar .info-group { display: inline-block; margin: 5px 8px 0; color: var(--text); }
   #stats-bar input[type="text"] {
     background: #222; color: var(--accent); border: 1px solid var(--border-lit);
-    font-family: var(--font); font-size: 12px; font-weight: 600;
-    width: 42px; padding: 2px 3px; text-align: center;
+    font-family: var(--font); font-size: 14px; font-weight: 700;
+    width: 48px; padding: 2px 3px; text-align: center;
   }
   #stats-bar input[type="button"] {
     background: #333; color: var(--text); border: 1px solid var(--border-lit);
-    font-family: var(--font); font-size: 11px; padding: 3px 12px;
+    font-family: var(--font); font-size: 13px; padding: 4px 14px;
     cursor: pointer; margin-left: 10px; text-transform: uppercase; letter-spacing: 1px;
   }
   #stats-bar input[type="button"]:hover { background: #444; color: var(--text-head); }
@@ -221,9 +223,9 @@
     padding: 7px 10px 6px; border-bottom: 1px solid var(--border);
   }
   #resid-header .rt-label {
-    font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-head);
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-head);
   }
-  #resid-header .rt-hint { font-size: 11px; color: var(--resid-hint); }
+  #resid-header .rt-hint { font-size: 13px; color: var(--resid-hint); }
   #resid-none {
     font-size: 12px; color: var(--text-dim); font-style: italic; padding: 7px 10px;
   }
@@ -245,7 +247,7 @@
   }
   .resid-row input[type="number"]:focus { outline: none; border-color: var(--accent-dim); }
   #resid-apply-btn {
-    display: block; width: 280px; padding: 6px; font-size: 10px; cursor: pointer;
+    display: block; width: 280px; padding: 6px; font-size: 12px; cursor: pointer;
     background: #2a1f0a; color: var(--accent);
     border: none; border-top: 1px solid var(--border);
     font-family: var(--font); letter-spacing: 3px; text-transform: uppercase;
@@ -260,7 +262,7 @@
 
   .panel-header {
     background: #222; color: var(--text-head);
-    text-align: center; padding: 6px 4px; font-size: 10px;
+    text-align: center; padding: 7px 4px; font-size: 12px;
     letter-spacing: 4px; text-transform: uppercase;
     border-bottom: 1px solid var(--border-lit);
   }
@@ -271,31 +273,31 @@
   .skill-row.group-divider   { border-top: 1px solid #444; }
 
   .skill-name {
-    flex: 1; font-size: 12px; color: var(--text);
+    flex: 1; font-size: 14px; color: var(--text);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     position: relative; cursor: default;
   }
   .skill-name[data-tip]:hover::after {
     content: attr(data-tip); position: absolute; left: 0; top: 22px;
     background: #111; border: 1px solid var(--border-lit); color: var(--text);
-    font-size: 10px; padding: 4px 8px; white-space: nowrap; z-index: 200; pointer-events: none;
+    font-size: 12px; padding: 4px 8px; white-space: nowrap; z-index: 200; pointer-events: none;
   }
 
-  .prac-count { font-size: 9px; color: #555; width: 16px; text-align: center; flex-shrink: 0; }
-  .prac-count.active { color: var(--text-dim); font-weight: 600; }
+  .prac-count { font-size: 11px; color: #555; width: 18px; text-align: center; flex-shrink: 0; }
+  .prac-count.active { color: var(--text-dim); font-weight: 700; }
 
   .skill-val { text-align: right; margin: 0 2px; flex-shrink: 0; }
   .skill-val input {
     background: #222; color: var(--accent); border: 1px solid var(--border);
-    font-family: var(--font); font-size: 12px; font-weight: 600;
-    width: 34px; padding: 1px 2px; text-align: right;
+    font-family: var(--font); font-size: 14px; font-weight: 700;
+    width: 38px; padding: 1px 2px; text-align: right;
     transition: color 0.2s, border-color 0.2s;
   }
   .skill-val input.maxed   { color: var(--red) !important; border-color: var(--red) !important; }
   .skill-val input.residual { color: #666 !important; font-weight: 400; }
 
   .lvl-badge {
-    display: inline-block; flex-shrink: 0; font-size: 10px; font-weight: 700;
+    display: inline-block; flex-shrink: 0; font-size: 11px; font-weight: 700;
     background: var(--accent-dim); color: #111;
     border-radius: 2px; padding: 1px 5px; margin-left: 3px;
     min-width: 36px; text-align: center;
@@ -303,12 +305,12 @@
   }
   .lvl-badge.visible { opacity: 1; }
 
-  .skill-pct { color: #555; font-size: 10px; margin-right: 3px; flex-shrink: 0; }
+  .skill-pct { color: #555; font-size: 12px; margin-right: 3px; flex-shrink: 0; }
   .skill-btns { display: flex; gap: 3px; flex-shrink: 0; }
   .prac-btn {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 20px; height: 20px; border-radius: 2px; cursor: pointer;
-    font-weight: bold; font-size: 13px; text-decoration: none; user-select: none;
+    width: 22px; height: 22px; border-radius: 2px; cursor: pointer;
+    font-weight: bold; font-size: 14px; text-decoration: none; user-select: none;
     transition: background 0.1s;
   }
   .prac-btn.minus { color: var(--red); border: 1px solid #553333; background: #2a2020; }
@@ -318,8 +320,8 @@
 
 
   .prac-btn.maxbtn {
-    font-size: 8px; font-weight: 700; letter-spacing: 0.5px;
-    width: 26px; color: var(--accent-dim);
+    font-size: 9px; font-weight: 700; letter-spacing: 0.5px;
+    width: 28px; color: var(--accent-dim);
     border: 1px solid #4a3010; background: #2a1f0a;
   }
   .prac-btn.maxbtn:hover { background: #3a2a0a; border-color: var(--accent); color: var(--accent); }
@@ -329,7 +331,7 @@
   #warnings { margin: 8px 8px 0; }
   .warning-box {
     background: #2a1515; border: 1px solid #663333; color: #dd6666;
-    font-size: 11px; padding: 6px 10px; margin-bottom: 4px;
+    font-size: 13px; padding: 6px 10px; margin-bottom: 4px;
   }
   .warning-box::before { content: "⚠  "; }
 
@@ -339,25 +341,25 @@
     background: var(--bg-panel); padding: 10px;
   }
   #prac-output-section h3 {
-    font-size: 11px; text-align: center; letter-spacing: 5px; text-transform: uppercase;
+    font-size: 13px; text-align: center; letter-spacing: 5px; text-transform: uppercase;
     color: var(--text-head); margin-bottom: 10px; padding-bottom: 6px;
     border-bottom: 1px solid var(--border-lit);
   }
   .trainer-blocks { display: flex; gap: 6px; }
   .trainer-block { flex: 1; background: #222; border: 1px solid var(--border); padding: 6px; min-width: 0; }
   .trainer-block h4 {
-    font-size: 10px; text-align: center; background: #1a1a1a; color: var(--text-head);
+    font-size: 12px; text-align: center; background: #1a1a1a; color: var(--text-head);
     padding: 4px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 5px;
     border-bottom: 1px solid var(--border-lit);
   }
-  .trainer-count { text-align: center; font-size: 10px; color: var(--text-dim); margin-bottom: 3px; min-height: 14px; }
-  .trainer-count span { color: var(--accent); font-weight: 600; }
+  .trainer-count { text-align: center; font-size: 12px; color: var(--text-dim); margin-bottom: 3px; min-height: 14px; }
+  .trainer-count span { color: var(--accent); font-weight: 700; }
   .trainer-block textarea {
-    width: 100%; height: 150px; font-family: var(--font); font-size: 11px; resize: vertical;
+    width: 100%; height: 150px; font-family: var(--font-mono); font-size: 12px; resize: vertical;
     border: 1px solid var(--border); background: #1a1a1a; color: var(--green); padding: 4px;
   }
   .copy-btn {
-    display: block; width: 100%; margin-top: 4px; padding: 4px; font-size: 10px; cursor: pointer;
+    display: block; width: 100%; margin-top: 4px; padding: 5px; font-size: 12px; cursor: pointer;
     background: #2a2a2a; color: var(--text-dim); border: 1px solid var(--border-lit);
     font-family: var(--font); letter-spacing: 2px; text-transform: uppercase;
     transition: background 0.15s;
@@ -375,11 +377,11 @@
     margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-lit);
   }
   #summary-header h3 {
-    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    font-size: 13px; letter-spacing: 5px; text-transform: uppercase;
     color: var(--text-head); margin: 0;
   }
   #copy-summary-btn {
-    padding: 4px 14px; font-size: 10px; cursor: pointer;
+    padding: 4px 14px; font-size: 12px; cursor: pointer;
     background: #2a2a2a; color: var(--text-dim);
     border: 1px solid var(--border-lit);
     font-family: var(--font); letter-spacing: 2px; text-transform: uppercase;
@@ -406,12 +408,12 @@
   }
   .summary-name { color: var(--text); flex: 1; }
   .summary-lvl {
-    font-size: 10px; font-weight: 700;
+    font-size: 12px; font-weight: 700;
     background: var(--accent-dim); color: #111;
     border-radius: 2px; padding: 1px 5px; flex-shrink: 0;
   }
   .summary-resid {
-    font-size: 10px; color: var(--text-dim);
+    font-size: 12px; color: var(--text-dim);
     font-style: italic; flex-shrink: 0;
   }
 
